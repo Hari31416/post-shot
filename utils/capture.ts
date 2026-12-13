@@ -79,6 +79,10 @@ export async function capturePost(
 ): Promise<Blob> {
   await expandPost(post, site);
   await waitForImages(post);
+  // Expanding text often moves focus into the post. After a key press Chrome
+  // draws a focus ring on it, and that would end up in the image.
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && post.contains(focused)) focused.blur();
   const restore = hideOverlays(post);
   const { scrollX, scrollY } = window;
   post.setAttribute(TARGET_ATTR, "");
