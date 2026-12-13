@@ -43,3 +43,7 @@ this browser" bar during the capture.
 
 Site selectors live in `utils/sites.ts`. When a site redesigns, that file is
 the only place that should need changes.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
