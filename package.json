@@ -1,0 +1,21 @@
+{
+  "name": "post-shot",
+  "description": "Full-length screenshots of social posts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "compile": "tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@wxt-dev/auto-icons": "^2.0.0",
+    "typescript": "^7.0.2",
+    "wxt": "^0.21.5"
+  }
+}
