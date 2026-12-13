@@ -3,7 +3,9 @@
 Chrome extension that captures one social post as a single full-length PNG,
 even when the post is taller than the window. Works on x.com and linkedin.com.
 
-Move the pointer near the top of a post and click the small camera button.
+Move the pointer near the top of a post and click the small camera button,
+or press `c` twice quickly while the pointer is over any part of a post.
+The shortcut is ignored while you type in a text field.
 
 ## Output setting
 

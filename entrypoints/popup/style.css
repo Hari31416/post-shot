@@ -37,3 +37,14 @@ label {
   padding: 4px 0;
   cursor: pointer;
 }
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+kbd {
+  padding: 0 4px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  font: inherit;
+}

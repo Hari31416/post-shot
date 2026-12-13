@@ -5,6 +5,14 @@ import { createUi } from "../utils/ui";
 
 /** The button shows only while the pointer is this close to a post's top. */
 const BAND_PX = 72;
+/** Press c twice within this window to capture the post under the pointer. */
+const DOUBLE_TAP_MS = 400;
+
+/** True when a key press is going into a text field, not to the page. */
+function isTyping(e: KeyboardEvent): boolean {
+  const t = e.composedPath()[0] as HTMLElement | undefined;
+  return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+}
 
 function stamp(): string {
   const d = new Date();
@@ -26,6 +34,8 @@ export default defineContentScript({
     let busy = false;
     let pending: MouseEvent | null = null;
     let raf = 0;
+    let pointer: { x: number; y: number } | null = null;
+    let lastTap = 0;
 
     const clear = () => {
       current = null;
@@ -48,6 +58,7 @@ export default defineContentScript({
     document.addEventListener(
       "mousemove",
       (e) => {
+        pointer = { x: e.clientX, y: e.clientY };
         // Over the button itself: leave it where it is.
         if (e.composedPath().includes(ui.host)) return;
         pending = e;
@@ -66,11 +77,8 @@ export default defineContentScript({
     });
     window.addEventListener("resize", onViewportChange, { passive: true });
 
-    ui.button.addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const post = current;
-      if (!post || busy) return;
+    const capture = async (post: HTMLElement) => {
+      if (busy) return;
       busy = true;
       ui.setBusy(true);
       ui.hide();
@@ -93,6 +101,41 @@ export default defineContentScript({
         busy = false;
         ui.setBusy(false);
       }
+    };
+
+    ui.button.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (current) void capture(current);
     });
+
+    // "c c" captures the post under the pointer. Any other key in between,
+    // a modifier, or typing in a text field cancels the first tap.
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        const plainC =
+          e.code === "KeyC" &&
+          !e.repeat &&
+          !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) &&
+          !isTyping(e);
+        if (!plainC) {
+          lastTap = 0;
+          return;
+        }
+        const now = performance.now();
+        if (now - lastTap > DOUBLE_TAP_MS) {
+          lastTap = now;
+          return;
+        }
+        lastTap = 0;
+        if (!pointer) return;
+        const el = document.elementFromPoint(pointer.x, pointer.y);
+        const post =
+          el === ui.host ? current : el?.closest<HTMLElement>(site.post);
+        if (post) void capture(post);
+      },
+      { capture: true },
+    );
   },
 });
